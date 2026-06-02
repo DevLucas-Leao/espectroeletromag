@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Espectro Eletromagnético</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Fira Code', monospace;
+            background-color: #020203;
+            overflow: hidden;
+        }
+
+        /* Linhas horizontais animadas no estilo Cyber */
+        .cyber-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .cyber-line {
+            position: absolute;
+            height: 1px;
+            width: 100%;
+            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.4), rgba(56, 189, 248, 0.2), transparent);
+            animation: scan linear infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateY(-10vh); }
+            100% { transform: translateY(110vh); }
+        }
+
+        /* Estilo Glassmorphism */
+        .glass-card {
+            background: rgba(10, 10, 15, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* Ajuste do Clip-path para abertura diagonal perfeita */
+        .door-left-clip {
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+        }
+        .door-right-clip {
+            clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        }
+    </style>
+</head>
+<body class="text-white h-screen flex items-center justify-center relative select-none">
+
+    <div class="cyber-bg" id="cyberBg"></div>
+
+    <div id="splash" class="fixed inset-0 z-50 pointer-events-none overflow-hidden">
+        <div id="door-left" class="absolute inset-0 bg-[#060609] door-left-clip transition-transform duration-[1500ms] ease-out border-b border-sky-500/20"></div>
+        <div id="door-right" class="absolute inset-0 bg-[#060609] door-right-clip transition-transform duration-[1500ms] ease-out border-t border-purple-500/20"></div>
+    </div>
+
+    <div id="edit-indicator" class="fixed top-6 left-6 hidden items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-semibold uppercase tracking-wider z-40 animate-pulse">
+        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Modo Edição Ativo (G)
+    </div>
+
+    <main class="w-[90%] max-w-4xl h-[70vh] glass-card rounded-2xl p-8 md:p-12 flex flex-col justify-between relative z-10 transition-all duration-500 overflow-y-auto">
+        
+        <div id="slide-content" class="h-full flex flex-col justify-center items-center text-center transition-opacity duration-300">
+            </div>
+
+        <div class="flex justify-between items-center mt-6 border-t border-white/5 pt-4 text-xs text-slate-500">
+            <span id="slide-counter">01 / 07</span>
+            <span class="text-[10px] tracking-wider hidden md:inline opacity-60">Pressione <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300">G</kbd> para editar (Requer Senha)</span>
+        </div>
+    </main>
+
+    <nav class="fixed bottom-6 right-6 flex gap-2 z-40">
+        <button id="btn-prev" class="p-2 rounded-lg glass-card border border-white/10 hover:border-sky-500/40 text-slate-400 hover:text-white transition-all active:scale-95" title="Slide Anterior">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-next" class="p-2 rounded-lg glass-card border border-white/10 hover:border-purple-500/40 text-slate-400 hover:text-white transition-all active:scale-95" title="Próximo Slide">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+    </nav>
+
+    <script>
+        // Configuração do Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCVQTFtA2R7XeFdlQ15bPO-CbTIU9Y3G2Y",
+            authDomain: "espectroeletromagnetico-15164.firebaseapp.com",
+            databaseURL: "https://espectroeletromagnetico-15164-default-rtdb.firebaseio.com",
+            projectId: "espectroeletromagnetico-15164",
+            storageBucket: "espectroeletromagnetico-15164.firebasestorage.app",
+            messagingSenderId: "300132932151",
+            appId: "1:300132932151:web:74a206962c9810d00efdb2"
+        };
+
+        // Inicializa o Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const slideRef = database.ref('currentSlide');
+        const contentRef = database.ref('slidesContent');
+
+        // Estado Global da Aplicação
+        let currentSlideIndex = 0;
+        let isEditingMode = false;
+
+        // Estrutura Base das Páginas
+        const defaultSlides = [
+            {
+                icon: "waves",
+                title: "O Espectro Eletromagnético",
+                subtitle: "Física Avançada & Radiação",
+                desc: "Uma exploração completa sobre a distribuição da intensidade da radiação eletromagnética.",
+                footer: "Apresentado por: Grupo de Pesquisa Científica"
+            },
+            {
+                icon: "activity",
+                title: "A Anatomia da Onda",
+                subtitle: "Conceitos Fundamentais",
+                desc: "Compreensão de cristas, vales, amplitude, frequência (f) e comprimento de onda (λ) atuando em sincronia no vácuo espacial.",
+                footer: "Velocidade de propagação constante: c = λ · f"
+            },
+            {
+                icon: "zap",
+                title: "Energia e Divisão do Espectro",
+                subtitle: "Conceitos de Distribuição",
+                desc: "Análise da transição energética da radiação. Desde as ondas de rádio de baixa frequência até os altamente energéticos raios gama.",
+                footer: "Efeitos proporcionais à Equação de Planck: E = h · f"
+            },
+            {
+                icon: "sun",
+                title: "Reflexão e Refração",
+                subtitle: "Fenômenos de Interação",
+                desc: "A reflexão mantém a onda no mesmo meio; a refração altera sua velocidade e direção ao cruzar fronteiras de densidades distintas.",
+                footer: "Regido pela Lei de Snell-Descartes"
+            },
+            {
+                icon: "braces",
+                title: "Difração e Interferência",
+                subtitle: "Fenômenos de Propagação",
+                desc: "A capacidade das ondas de contornar obstáculos (difração) combinada com a superposição de frentes de onda convergentes (interferência).",
+                footer: "Padrões construtivos e destrutivos induzidos"
+            },
+            {
+                icon: "gauge",
+                title: "O Efeito Doppler",
+                subtitle: "Fenômeno de Movimento",
+                desc: "A alteração perceptível da frequência recebida devido ao deslocamento relativo contínuo entre a fonte emissora e o observador.",
+                footer: "Desvio para o vermelho (Redshift) e Desvio para o azul (Blueshift)"
+            },
+            {
+                icon: "shield-check",
+                title: "Muito Obrigado!",
+                subtitle: "Conclusão da Apresentação",
+                desc: "Agradecemos profundamente pela atenção dispensada. Dúvidas, contribuições e questionamentos estão abertos.",
+                footer: "Fim da sessão - Espaço para perguntas"
+            }
+        ];
+
+        let liveSlides = JSON.parse(JSON.stringify(defaultSlides));
+
+        // Gerar linhas dinâmicas de fundo
+        function initCyberBackground() {
+            const bg = document.getElementById('cyberBg');
+            for(let i = 0; i < 6; i++) {
+                const line = document.createElement('div');
+                line.className = 'cyber-line';
+                line.style.top = `${Math.random() * 100}%`;
+                line.style.animationDuration = `${4 + Math.random() * 6}s`;
+                line.style.animationDelay = `${i * -1.5}s`;
+                bg.appendChild(line);
+            }
+        }
+
+        // Renderiza o Slide Atual
+        function renderSlide() {
+            const contentArea = document.getElementById('slide-content');
+            const data = liveSlides[currentSlideIndex];
+            
+            contentArea.style.opacity = 0;
+            
+            setTimeout(() => {
+                contentArea.innerHTML = `
+                    <div class="mb-6 text-sky-400 p-4 rounded-full bg-sky-500/5 border border-sky-500/10 inline-block animate-bounce">
+                        <i data-lucide="${data.icon}" class="w-12 h-12"></i>
+                    </div>
+                    <h1 class="text-2xl md:text-4xl font-bold tracking-tight text-white mb-2" data-field="title">${data.title}</h1>
+                    <h2 class="text-sm md:text-base font-semibold text-purple-400 tracking-wider uppercase mb-6" data-field="subtitle">${data.subtitle}</h2>
+                    <p class="text-sm md:text-base text-slate-300 max-w-xl leading-relaxed" data-field="desc">${data.desc}</p>
+                    <p class="text-xs text-emerald-400/80 font-mono mt-4 border border-emerald-500/10 bg-emerald-500/5 px-3 py-1 rounded" data-field="footer">${data.footer}</p>
+                `;
+
+                if (isEditingMode) {
+                    contentArea.querySelectorAll('[data-field]').forEach(el => {
+                        el.setAttribute('contenteditable', 'true');
+                        el.classList.add('bg-white/5', 'outline-none', 'ring-1', 'ring-amber-500/30', 'rounded', 'px-1');
+                    });
+                    bindEditEvents();
+                }
+
+                document.getElementById('slide-counter').innerText = `${String(currentSlideIndex + 1).padStart(2, '0')} / 07`;
+                lucide.createIcons();
+                contentArea.style.opacity = 1;
+            }, 200);
+        }
+
+        function bindEditEvents() {
+            const fields = document.getElementById('slide-content').querySelectorAll('[data-field]');
+            fields.forEach(field => {
+                field.addEventListener('input', (e) => {
+                    const fieldName = e.target.getAttribute('data-field');
+                    const value = e.target.innerText;
+                    
+                    liveSlides[currentSlideIndex][fieldName] = value;
+                    contentRef.child(currentSlideIndex).child(fieldName).set(value);
+                });
+            });
+        }
+
+        function changeSlide(direction) {
+            let nextIndex = currentSlideIndex + direction;
+            if (nextIndex >= 0 && nextIndex < 7) {
+                slideRef.set(nextIndex);
+            }
+        }
+
+        // Alterna o modo edição com verificação de senha obrigatória
+        function toggleEditMode() {
+            if (!isEditingMode) {
+                const accessCode = prompt("Digite o código de acesso para ativar o modo de edição:");
+                if (accessCode !== "098123") {
+                    alert("Código incorreto! Acesso de edição negado.");
+                    return;
+                }
+            }
+
+            isEditingMode = !isEditingMode;
+            const indicator = document.getElementById('edit-indicator');
+            
+            if (isEditingMode) {
+                indicator.classList.remove('hidden');
+                indicator.classList.add('flex');
+            } else {
+                indicator.classList.add('hidden');
+                indicator.classList.remove('flex');
+            }
+            renderSlide();
+        }
+
+        // Eventos de teclado
+        window.addEventListener('keydown', (e) => {
+            if (isEditingMode && e.key !== 'Escape' && e.key.toLowerCase() !== 'g') {
+                return;
+            }
+            
+            if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (e.key.toLowerCase() === 'g') {
+                e.preventDefault();
+                toggleEditMode();
+            }
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', () => changeSlide(-1));
+        document.getElementById('btn-next').addEventListener('click', () => changeSlide(1));
+
+        // Inicialização Estruturada
+        window.addEventListener('DOMContentLoaded', () => {
+            initCyberBackground();
+            lucide.createIcons();
+
+            contentRef.on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    liveSlides = liveSlides.map((slide, index) => {
+                        return { ...slide, ...data[index] };
+                    });
+                    renderSlide();
+                } else {
+                    contentRef.set(defaultSlides);
+                }
+            });
+
+            slideRef.on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    currentSlideIndex = snapshot.val();
+                } else {
+                    slideRef.set(0);
+                    currentSlideIndex = 0;
+                }
+                renderSlide();
+            });
+
+            setTimeout(() => {
+                document.getElementById('door-left').style.transform = 'translate(-100%, -100%)';
+                document.getElementById('door-right').style.transform = 'translate(100%, 100%)';
+                
+                setTimeout(() => {
+                    document.getElementById('splash').remove();
+                }, 1500);
+            }, 600);
+        });
+    </script>
+</body>
+</html>
