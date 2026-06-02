@@ -57,6 +57,20 @@
         .door-right-clip {
             clip-path: polygon(100% 0, 100% 100%, 0 100%);
         }
+
+        /* Estilo do Botão do Link na última página */
+        .btn-link-custom {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        .btn-link-custom:hover {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
     </style>
 </head>
 <body class="text-white h-screen flex items-center justify-center relative select-none">
@@ -79,16 +93,16 @@
 
         <div class="flex justify-between items-center mt-4 text-xs text-slate-500 w-full">
             <span id="slide-counter">01 / 07</span>
-            <span class="text-[10px] tracking-wider hidden md:inline opacity-60"></span>
+            <span class="text-[10px] tracking-wider hidden md:inline opacity-60">Pressione <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300">G</kbd> para editar (Requer Senha)</span>
         </div>
     </main>
 
     <nav class="fixed bottom-6 right-6 flex gap-2 z-40">
-        <button id="btn-prev" class="p-2 rounded-lg glass-card border border-white/10 hover:border-sky-500/40 text-slate-400 hover:text-white transition-all active:scale-95" title="Slide Anterior">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <button id="btn-prev" class="p-2 rounded-lg glass-card border border-white/10 hover:border-sky-500/40 text-slate-400 hover:text-white transition-all active:scale-95 cursor-pointer" title="Slide Anterior">
+            <i data-lucide="arrow-left" class="w-4 h-4 pointer-events-none"></i>
         </button>
-        <button id="btn-next" class="p-2 rounded-lg glass-card border border-white/10 hover:border-purple-500/40 text-slate-400 hover:text-white transition-all active:scale-95" title="Próximo Slide">
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        <button id="btn-next" class="p-2 rounded-lg glass-card border border-white/10 hover:border-purple-500/40 text-slate-400 hover:text-white transition-all active:scale-95 cursor-pointer" title="Próximo Slide">
+            <i data-lucide="arrow-right" class="w-4 h-4 pointer-events-none"></i>
         </button>
     </nav>
 
@@ -116,55 +130,13 @@
 
         // Estrutura Base das Páginas
         const defaultSlides = [
-            {
-                icon: "waves",
-                title: "O Espectro Eletromagnético",
-                subtitle: "Física Avançada & Radiação",
-                desc: "Uma exploração completa sobre a distribuição da intensidade da radiação eletromagnética.",
-                footer: "Apresentado por: Grupo de Pesquisa Científica"
-            },
-            {
-                icon: "activity",
-                title: "A Anatomia da Onda",
-                subtitle: "Conceitos Fundamentais",
-                desc: "Compreensão de cristas, vales, amplitude, frequência (f) e comprimento de onda (λ) atuando em sincronia no vácuo espacial.",
-                footer: "Velocidade de propagação constante: c = λ · f"
-            },
-            {
-                icon: "zap",
-                title: "Energia e Divisão do Espectro",
-                subtitle: "Conceitos de Distribuição",
-                desc: "Análise da transição energética da radiação. Desde as ondas de rádio de baixa frequência até os altamente energéticos raios gama.",
-                footer: "Efeitos proporcionais à Equação de Planck: E = h · f"
-            },
-            {
-                icon: "sun",
-                title: "Reflexão e Refração",
-                subtitle: "Fenômenos de Interação",
-                desc: "A reflexão mantém a onda no mesmo meio; a refração altera sua velocidade e direção ao cruzar fronteiras de densidades distintas.",
-                footer: "Regido pela Lei de Snell-Descartes"
-            },
-            {
-                icon: "braces",
-                title: "Difração e Interferência",
-                subtitle: "Fenômenos de Propagação",
-                desc: "A capacidade das ondas de contornar obstáculos (difração) combinada com a superposição de frentes de onda convergentes (interferência).",
-                footer: "Padrões construtivos e destrutivos induzidos"
-            },
-            {
-                icon: "gauge",
-                title: "O Efeito Doppler",
-                subtitle: "Fenômeno de Movimento",
-                desc: "A alteração perceptível da frequência recebida devido ao deslocamento relativo contínuo entre a fonte emissora e o observador.",
-                footer: "Desvio para o vermelho (Redshift) e Desvio para o azul (Blueshift)"
-            },
-            {
-                icon: "shield-check",
-                title: "Muito Obrigado!",
-                subtitle: "Conclusão da Apresentação",
-                desc: "Agradecemos profundamente pela atenção dispensada. Dúvidas, contribuições e questionamentos estão abertos.",
-                footer: "Fim da sessão - Espaço para perguntas"
-            }
+            { icon: "waves", title: "O Espectro Eletromagnético", subtitle: "Física Avançada & Radiação", desc: "Uma exploração completa sobre a distribuição da intensidade da radiação eletromagnética.", footer: "Apresentado por: Grupo de Pesquisa Científica", linkUrl: "" },
+            { icon: "activity", title: "A Anatomia da Onda", subtitle: "Conceitos Fundamentais", desc: "Compreensão de cristas, vales, amplitude, frequência (f) e comprimento de onda (λ) atuando em sincronia no vácuo espacial.", footer: "Velocidade de propagação constante: c = λ · f", linkUrl: "" },
+            { icon: "zap", title: "Energia e Divisão do Espectro", subtitle: "Conceitos de Distribuição", desc: "Análise da transição energética da radiação. Desde as ondas de rádio de baixa frequência até os altamente energéticos raios gama.", footer: "Efeitos proporcionais à Equação de Planck: E = h · f", linkUrl: "" },
+            { icon: "sun", title: "Reflexão e Refração", subtitle: "Fenômenos de Interação", desc: "A reflexão mantém a onda no mesmo meio; a refração altera sua velocidade e direção ao cruzar fronteiras de densidades distintas.", footer: "Regido pela Lei de Snell-Descartes", linkUrl: "" },
+            { icon: "braces", title: "Difração e Interferência", subtitle: "Fenômenos de Propagação", desc: "A capacidade das ondas de contornar obstáculos (difração) combinada com a superposição de frentes de onda convergentes (interferência).", footer: "Padrões construtivos e destrutivos induzidos", linkUrl: "" },
+            { icon: "gauge", title: "O Efeito Doppler", subtitle: "Fenômeno de Movimento", desc: "A alteração perceptível da frequência recebida devido ao deslocamento relativo contínuo entre a fonte emissora e o observador.", footer: "Desvio para o vermelho (Redshift) e Desvio para o azul (Blueshift)", linkUrl: "" },
+            { icon: "shield-check", title: "Muito Obrigado!", subtitle: "Conclusão da Apresentação", desc: "Agradecemos profundamente pela atenção dispensada. Dúvidas, contribuições e questionamentos estão abertos.", footer: "Fim da sessão - Espaço para perguntas", linkUrl: "https://google.com" }
         ];
 
         let liveSlides = JSON.parse(JSON.stringify(defaultSlides));
@@ -182,15 +154,43 @@
             }
         }
 
-        // Renderiza o Slide Atual (Com suporte a quebra de linhas e tamanho fluido)
+        // Renderiza o Slide Atual (Com suporte a quebra de linhas, tamanho fluido e botão de link na última pág)
         function renderSlide() {
             const contentArea = document.getElementById('slide-content');
             const data = liveSlides[currentSlideIndex];
+            const isLastSlide = (currentSlideIndex === 6);
             
             contentArea.style.opacity = 0;
             
             setTimeout(() => {
-                // A classe 'whitespace-pre-wrap' garante que o HTML mostre os "Enters" dados pelo usuário
+                let footerHtml = '';
+                
+                if (isLastSlide) {
+                    // Renderiza como botão clicável se for o último slide
+                    footerHtml = `
+                        <div class="mt-8 flex flex-col items-center gap-3 w-full">
+                            <a href="${isEditingMode ? 'javascript:void(0)' : (data.linkUrl || '#')}" 
+                               target="_blank" 
+                               class="btn-link-custom px-8 py-3 rounded-full font-bold text-sm tracking-widest uppercase flex items-center gap-2 group"
+                               data-field="footer">
+                                ${data.footer}
+                                <i data-lucide="external-link" class="w-4 h-4 opacity-50 group-hover:opacity-100"></i>
+                            </a>
+                            ${isEditingMode ? `
+                                <div class="bg-amber-500/10 border border-amber-500/20 p-2 rounded flex flex-col items-start gap-1 mt-2">
+                                    <span class="text-[9px] text-amber-500 font-bold uppercase select-none">Link Destino (Cole a URL abaixo):</span>
+                                    <span class="text-xs text-white font-mono outline-none min-w-[220px] bg-black/40 px-2 py-0.5 rounded border border-white/5" data-field="linkUrl" contenteditable="true">${data.linkUrl || ''}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                } else {
+                    // Rodapé textual normal para as outras páginas
+                    footerHtml = `
+                        <p class="text-xs text-emerald-400/80 font-mono mt-4 border border-emerald-500/10 bg-emerald-500/5 px-3 py-1 rounded whitespace-pre-wrap dynamic-footer" data-field="footer">${data.footer}</p>
+                    `;
+                }
+
                 contentArea.innerHTML = `
                     <div class="mb-6 text-sky-400 p-4 rounded-full bg-sky-500/5 border border-sky-500/10 inline-block animate-bounce select-none">
                         <i data-lucide="${data.icon}" class="w-12 h-12"></i>
@@ -198,7 +198,7 @@
                     <h1 class="text-2xl md:text-4xl font-bold tracking-tight text-white mb-2 whitespace-pre-wrap w-full" data-field="title">${data.title}</h1>
                     <h2 class="text-sm md:text-base font-semibold text-purple-400 tracking-wider uppercase mb-6 whitespace-pre-wrap w-full" data-field="subtitle">${data.subtitle}</h2>
                     <p class="text-sm md:text-base text-slate-300 max-w-xl leading-relaxed whitespace-pre-wrap w-full" data-field="desc">${data.desc}</p>
-                    <p class="text-xs text-emerald-400/80 font-mono mt-4 border border-emerald-500/10 bg-emerald-500/5 px-3 py-1 rounded whitespace-pre-wrap dynamic-footer" data-field="footer">${data.footer}</p>
+                    ${footerHtml}
                 `;
 
                 if (isEditingMode) {
@@ -215,13 +215,28 @@
             }, 200);
         }
 
-        // Modificado para capturar a quebra de linha corretamente do elemento de texto editável
+        // Sincronização suave e em tempo real (Sem re-renderizar o elemento ativo)
+        function softUpdateCurrentSlide() {
+            const data = liveSlides[currentSlideIndex];
+            const fields = document.getElementById('slide-content').querySelectorAll('[data-field]');
+            
+            fields.forEach(field => {
+                if (document.activeElement !== field) {
+                    const fieldName = field.getAttribute('data-field');
+                    const remoteValue = data[fieldName] || '';
+                    if (field.innerText !== remoteValue) {
+                        field.innerText = remoteValue;
+                    }
+                }
+            });
+        }
+
+        // Captura digitação, quebras de linha e envia dinamicamente ao Firebase
         function bindEditEvents() {
             const fields = document.getElementById('slide-content').querySelectorAll('[data-field]');
             fields.forEach(field => {
                 field.addEventListener('input', (e) => {
                     const fieldName = e.target.getAttribute('data-field');
-                    // Usando innerText em vez de textContent para capturar os breaks/enters perfeitamente
                     const value = e.target.innerText;
                     
                     liveSlides[currentSlideIndex][fieldName] = value;
@@ -237,7 +252,7 @@
             }
         }
 
-        // Alterna o modo edição com verificação de senha obrigatória
+        // Alterna modo edição com senha
         function toggleEditMode() {
             if (!isEditingMode) {
                 const accessCode = prompt("Digite o código de acesso para ativar o modo de edição:");
@@ -253,7 +268,7 @@
             if (isEditingMode) {
                 indicator.classList.remove('hidden');
                 indicator.classList.add('flex');
-                document.body.classList.remove('select-none'); // Permite selecionar texto enquanto edita
+                document.body.classList.remove('select-none');
             } else {
                 indicator.classList.add('hidden');
                 indicator.classList.remove('flex');
@@ -262,15 +277,23 @@
             renderSlide();
         }
 
-        // Eventos de teclado inteligentes (ignora comandos de slides quando estiver digitando texto)
+        // Gerenciamento Inteligente de Teclas
         window.addEventListener('keydown', (e) => {
             const activeEl = document.activeElement;
             const isTyping = activeEl && activeEl.hasAttribute('data-field');
 
-            if (isTyping && e.key.toLowerCase() !== 'g') {
-                // Deixa o comportamento do teclado livre se o usuário estiver editando texto (Enter, Setas, Backspace, etc)
+            if (e.key === 'Escape' && isTyping) {
+                activeEl.blur();
                 return;
             }
+
+            if (e.key.toLowerCase() === 'g' && !isTyping) {
+                e.preventDefault();
+                toggleEditMode();
+                return;
+            }
+            
+            if (isTyping) return; // Libera comportamento nativo do teclado (Enter, Setas) dentro do input
             
             if (e.key === 'ArrowRight') {
                 e.preventDefault();
@@ -278,17 +301,14 @@
             } else if (e.key === 'ArrowLeft') {
                 e.preventDefault();
                 changeSlide(-1);
-            } else if (e.key.toLowerCase() === 'g') {
-                e.preventDefault();
-                if (isTyping) activeEl.blur(); // Remove foco do texto antes de fechar o painel
-                toggleEditMode();
             }
         });
 
-        document.getElementById('btn-prev').addEventListener('click', () => changeSlide(-1));
-        document.getElementById('btn-next').addEventListener('click', () => changeSlide(1));
+        // Setas laterais virtuais funcionam a qualquer momento
+        document.getElementById('btn-prev').addEventListener('click', (e) => { e.preventDefault(); changeSlide(-1); });
+        document.getElementById('btn-next').addEventListener('click', (e) => { e.preventDefault(); changeSlide(1); });
 
-        // Inicialização Estruturada
+        // Escuta e Inicialização dos Nós do Firebase
         window.addEventListener('DOMContentLoaded', () => {
             initCyberBackground();
             lucide.createIcons();
@@ -296,10 +316,8 @@
             contentRef.on('value', (snapshot) => {
                 if (snapshot.exists()) {
                     const data = snapshot.val();
-                    liveSlides = liveSlides.map((slide, index) => {
-                        return { ...slide, ...data[index] };
-                    });
-                    renderSlide();
+                    liveSlides = liveSlides.map((slide, index) => ({ ...slide, ...data[index] }));
+                    softUpdateCurrentSlide(); 
                 } else {
                     contentRef.set(defaultSlides);
                 }
@@ -307,14 +325,17 @@
 
             slideRef.on('value', (snapshot) => {
                 if (snapshot.exists()) {
-                    currentSlideIndex = snapshot.val();
+                    const novoIndex = snapshot.val();
+                    if (novoIndex !== currentSlideIndex || document.getElementById('slide-content').style.opacity === "") {
+                        currentSlideIndex = novoIndex;
+                        renderSlide();
+                    }
                 } else {
                     slideRef.set(0);
-                    currentSlideIndex = 0;
                 }
-                renderSlide();
             });
 
+            // Animação de Entrada (Splash Screen)
             setTimeout(() => {
                 document.getElementById('door-left').style.transform = 'translate(-100%, -100%)';
                 document.getElementById('door-right').style.transform = 'translate(100%, 100%)';
