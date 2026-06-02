@@ -72,12 +72,12 @@
         <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Modo Edição Ativo (G)
     </div>
 
-    <main class="w-[90%] max-w-4xl h-[70vh] glass-card rounded-2xl p-8 md:p-12 flex flex-col justify-between relative z-10 transition-all duration-500 overflow-y-auto">
+    <main class="w-[90%] max-w-4xl h-auto glass-card rounded-2xl p-8 md:p-12 flex flex-col justify-between relative z-10 transition-all duration-500">
         
-        <div id="slide-content" class="h-full flex flex-col justify-center items-center text-center transition-opacity duration-300">
+        <div id="slide-content" class="h-full flex flex-col justify-center items-center text-center transition-opacity duration-300 my-4">
             </div>
 
-        <div class="flex justify-between items-center mt-6 border-t border-white/5 pt-4 text-xs text-slate-500">
+        <div class="flex justify-between items-center mt-4 text-xs text-slate-500 w-full">
             <span id="slide-counter">01 / 07</span>
             <span class="text-[10px] tracking-wider hidden md:inline opacity-60"></span>
         </div>
@@ -182,7 +182,7 @@
             }
         }
 
-        // Renderiza o Slide Atual
+        // Renderiza o Slide Atual (Com suporte a quebra de linhas e tamanho fluido)
         function renderSlide() {
             const contentArea = document.getElementById('slide-content');
             const data = liveSlides[currentSlideIndex];
@@ -190,14 +190,15 @@
             contentArea.style.opacity = 0;
             
             setTimeout(() => {
+                // A classe 'whitespace-pre-wrap' garante que o HTML mostre os "Enters" dados pelo usuário
                 contentArea.innerHTML = `
-                    <div class="mb-6 text-sky-400 p-4 rounded-full bg-sky-500/5 border border-sky-500/10 inline-block animate-bounce">
+                    <div class="mb-6 text-sky-400 p-4 rounded-full bg-sky-500/5 border border-sky-500/10 inline-block animate-bounce select-none">
                         <i data-lucide="${data.icon}" class="w-12 h-12"></i>
                     </div>
-                    <h1 class="text-2xl md:text-4xl font-bold tracking-tight text-white mb-2" data-field="title">${data.title}</h1>
-                    <h2 class="text-sm md:text-base font-semibold text-purple-400 tracking-wider uppercase mb-6" data-field="subtitle">${data.subtitle}</h2>
-                    <p class="text-sm md:text-base text-slate-300 max-w-xl leading-relaxed" data-field="desc">${data.desc}</p>
-                    <p class="text-xs text-emerald-400/80 font-mono mt-4 border border-emerald-500/10 bg-emerald-500/5 px-3 py-1 rounded" data-field="footer">${data.footer}</p>
+                    <h1 class="text-2xl md:text-4xl font-bold tracking-tight text-white mb-2 whitespace-pre-wrap w-full" data-field="title">${data.title}</h1>
+                    <h2 class="text-sm md:text-base font-semibold text-purple-400 tracking-wider uppercase mb-6 whitespace-pre-wrap w-full" data-field="subtitle">${data.subtitle}</h2>
+                    <p class="text-sm md:text-base text-slate-300 max-w-xl leading-relaxed whitespace-pre-wrap w-full" data-field="desc">${data.desc}</p>
+                    <p class="text-xs text-emerald-400/80 font-mono mt-4 border border-emerald-500/10 bg-emerald-500/5 px-3 py-1 rounded whitespace-pre-wrap dynamic-footer" data-field="footer">${data.footer}</p>
                 `;
 
                 if (isEditingMode) {
@@ -214,11 +215,13 @@
             }, 200);
         }
 
+        // Modificado para capturar a quebra de linha corretamente do elemento de texto editável
         function bindEditEvents() {
             const fields = document.getElementById('slide-content').querySelectorAll('[data-field]');
             fields.forEach(field => {
                 field.addEventListener('input', (e) => {
                     const fieldName = e.target.getAttribute('data-field');
+                    // Usando innerText em vez de textContent para capturar os breaks/enters perfeitamente
                     const value = e.target.innerText;
                     
                     liveSlides[currentSlideIndex][fieldName] = value;
@@ -250,25 +253,34 @@
             if (isEditingMode) {
                 indicator.classList.remove('hidden');
                 indicator.classList.add('flex');
+                document.body.classList.remove('select-none'); // Permite selecionar texto enquanto edita
             } else {
                 indicator.classList.add('hidden');
                 indicator.classList.remove('flex');
+                document.body.classList.add('select-none');
             }
             renderSlide();
         }
 
-        // Eventos de teclado
+        // Eventos de teclado inteligentes (ignora comandos de slides quando estiver digitando texto)
         window.addEventListener('keydown', (e) => {
-            if (isEditingMode && e.key !== 'Escape' && e.key.toLowerCase() !== 'g') {
+            const activeEl = document.activeElement;
+            const isTyping = activeEl && activeEl.hasAttribute('data-field');
+
+            if (isTyping && e.key.toLowerCase() !== 'g') {
+                // Deixa o comportamento do teclado livre se o usuário estiver editando texto (Enter, Setas, Backspace, etc)
                 return;
             }
             
             if (e.key === 'ArrowRight') {
+                e.preventDefault();
                 changeSlide(1);
             } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
                 changeSlide(-1);
             } else if (e.key.toLowerCase() === 'g') {
                 e.preventDefault();
+                if (isTyping) activeEl.blur(); // Remove foco do texto antes de fechar o painel
                 toggleEditMode();
             }
         });
